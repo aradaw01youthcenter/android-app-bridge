@@ -28,11 +28,11 @@ import type { AppState, Language, Tab } from "./types";
 import { Sheet } from "./ui";
 
 class ProgressErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children;
     return (
       <Frame>
@@ -122,6 +122,7 @@ function StudyApp({ user, saved }: { user: User; saved: Partial<AppState> | null
   }, []);
 
   useEffect(() => {
+    mounted.current = true;
     pending.current = latest.current;
     void flush();
     return () => {
