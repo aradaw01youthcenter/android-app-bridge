@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { QUESTION_BANK } from "@/data/questions";
 import { usePrep } from "./context";
 import {
@@ -159,13 +160,13 @@ export function ExamTab() {
         </div>
       </Card>
 
-      <button
+      <Button variant="plain" size="plain"
         type="button"
         onClick={start}
         className="bg-action-gradient w-full rounded-2xl py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition hover:opacity-95"
       >
         Start Exam ({cfg.jobTier} • {cfg.questionCount} Qs) →
-      </button>
+      </Button>
 
       {last && (
         <Card className="space-y-2 p-3.5">
@@ -179,13 +180,13 @@ export function ExamTab() {
               {last.correct}/{last.total}
             </b>
           </div>
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             onClick={openLastResult}
             className="text-xs font-bold text-emphasis underline"
           >
             View Cluster Breakdown
-          </button>
+          </Button>
         </Card>
       )}
     </div>
@@ -231,7 +232,7 @@ function ExamRunner() {
               {formatSeconds(examRemainingSec)}
             </span>
           )}
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             aria-pressed={isFlagged}
             onClick={() =>
@@ -244,7 +245,7 @@ function ExamRunner() {
             className="rounded-lg bg-muted px-2 py-0.5 font-bold"
           >
             {isFlagged ? "🚩 Flagged" : "🏳️ Flag"}
-          </button>
+          </Button>
         </div>
       </Card>
 
@@ -254,7 +255,7 @@ function ExamRunner() {
           const flagged = sess.flagged.includes(idx);
           const answered = sess.answers[idx] !== undefined;
           return (
-            <button
+            <Button variant="plain" size="plain"
               key={idx}
               type="button"
               aria-label={`Go to question ${idx + 1}`}
@@ -271,7 +272,7 @@ function ExamRunner() {
               }`}
             >
               {idx + 1}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -298,7 +299,7 @@ function ExamRunner() {
               style = "border-primary bg-primary text-primary-foreground";
             }
             return (
-              <button
+              <Button variant="plain" size="plain"
                 key={idx}
                 type="button"
                 aria-pressed={selected}
@@ -310,7 +311,7 @@ function ExamRunner() {
                 {sess.lang === "bilingual" && (
                   <span className="mt-0.5 block text-[11px] opacity-90">{q.am.options[idx]}</span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -326,41 +327,41 @@ function ExamRunner() {
         )}
 
         <div className="flex items-center justify-between pt-2">
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             disabled={sess.currentIdx === 0}
             onClick={() => goTo(Math.max(0, sess.currentIdx - 1))}
             className="rounded-xl bg-muted px-3 py-2 text-xs font-bold disabled:opacity-35"
           >
             ← Prev
-          </button>
+          </Button>
           {isLast ? (
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               onClick={finishExam}
               className="rounded-xl bg-gold-strong px-4 py-2 text-xs font-extrabold text-gold-foreground"
             >
               Finish Exam ✓
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               onClick={() => goTo(sess.currentIdx + 1)}
               className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
             >
               Next →
-            </button>
+            </Button>
           )}
         </div>
       </Card>
 
-      <button
+      <Button variant="plain" size="plain"
         type="button"
         onClick={finishExam}
         className="w-full rounded-xl py-2 text-xs font-bold text-danger"
       >
         Submit &amp; End Exam Now
-      </button>
+      </Button>
     </div>
   );
 }

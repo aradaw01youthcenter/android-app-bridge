@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { HighlightColor, Language } from "./types";
@@ -28,9 +29,9 @@ export function Choice({
   active,
   className,
   ...props
-}: ComponentProps<"button"> & { active: boolean }) {
+}: ComponentProps<typeof Button> & { active: boolean }) {
   return (
-    <button
+    <Button variant="plain" size="plain"
       type="button"
       aria-pressed={active}
       className={cn(

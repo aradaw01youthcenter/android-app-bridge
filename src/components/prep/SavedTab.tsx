@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { FRAMEWORK_UNITS } from "@/data/framework";
 import { usePrep } from "./context";
@@ -58,7 +59,7 @@ export function SavedTab() {
               <Card key={h.paragraphId} className="space-y-2 p-3.5">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-[11px]">
                   <span className="truncate font-bold text-emphasis">{unit?.titleEn}</span>
-                  <button
+                  <Button variant="plain" size="plain"
                     type="button"
                     onClick={() => {
                       update((s) => ({
@@ -70,18 +71,18 @@ export function SavedTab() {
                     className="font-bold text-danger"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
                 <p className="text-xs leading-relaxed">
                   <span className={HIGHLIGHT_TEXT[h.color]}>{para?.en}</span>
                 </p>
-                <button
+                <Button variant="plain" size="plain"
                   type="button"
                   onClick={() => openUnit(h.unitId)}
                   className="text-[11px] font-bold underline"
                 >
                   Open in Reader →
-                </button>
+                </Button>
               </Card>
             );
           })
@@ -103,13 +104,13 @@ export function SavedTab() {
                   <div className="text-xs font-extrabold">{unit.titleEn}</div>
                   <div className="text-[11px] text-muted-foreground">{unit.titleAm}</div>
                 </div>
-                <button
+                <Button variant="plain" size="plain"
                   type="button"
                   onClick={() => openUnit(unit.id)}
                   className="shrink-0 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"
                 >
                   Read
-                </button>
+                </Button>
               </Card>
             );
           })
@@ -123,7 +124,7 @@ export function SavedTab() {
             <Card key={n.id} className="space-y-1.5 p-3.5">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <span className="truncate text-xs font-extrabold">{n.title}</span>
-                <button
+                <Button variant="plain" size="plain"
                   type="button"
                   onClick={() => {
                     update((s) => ({ ...s, notes: s.notes.filter((x) => x.id !== n.id) }));
@@ -132,7 +133,7 @@ export function SavedTab() {
                   className="text-[11px] font-bold text-danger"
                 >
                   Delete
-                </button>
+                </Button>
               </div>
               <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
                 {n.body}

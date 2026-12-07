@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { usePrep } from "./context";
 import { PREMIUM_PRICE_ETB } from "./logic";
@@ -33,13 +34,13 @@ export function ProfileTab() {
             </div>
           </div>
         </div>
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           onClick={() => setEditing(true)}
           className="rounded-xl bg-muted px-3 py-1.5 text-xs font-bold"
         >
           Edit
-        </button>
+        </Button>
       </Card>
 
       <Card className="space-y-3 p-3.5">
@@ -52,7 +53,7 @@ export function ProfileTab() {
               Require 4-Q quiz pass between units
             </div>
           </div>
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             aria-label="Section Quiz Gate"
             aria-pressed={prefs.quizGateEnabled}
@@ -64,7 +65,7 @@ export function ProfileTab() {
             }
           >
             {prefs.quizGateEnabled ? "ON" : "OFF"}
-          </button>
+          </Button>
         </div>
 
         <div className="flex items-center justify-between gap-2 text-xs">
@@ -100,13 +101,13 @@ export function ProfileTab() {
         </div>
 
         {!user.isPremium && (
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             onClick={() => openPremium(100)}
             className="w-full rounded-xl bg-gold py-2.5 text-xs font-extrabold text-gold-foreground"
           >
             ★ Upgrade via Chapa / Telebirr ({PREMIUM_PRICE_ETB} ETB)
-          </button>
+          </Button>
         )}
       </Card>
 
@@ -118,30 +119,30 @@ export function ProfileTab() {
           portal.
         </p>
         <div className="flex gap-2 pt-1">
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             onClick={() => setContacting(true)}
             className="flex-1 rounded-xl bg-primary py-2 font-bold text-primary-foreground"
           >
             ✉️ Contact Us / ያግኙን
-          </button>
-          <button
+          </Button>
+          <Button variant="plain" size="plain"
             type="button"
             onClick={openWizard}
             className="flex-1 rounded-xl bg-muted py-2 font-bold"
           >
             Study Setup
-          </button>
+          </Button>
         </div>
       </Card>
 
-      <button
+      <Button variant="plain" size="plain"
         type="button"
         onClick={signOut}
         className="w-full rounded-xl border border-border bg-card py-2.5 text-xs font-bold text-danger"
       >
         Sign out / ውጣ
-      </button>
+      </Button>
 
       {editing && <EditProfileSheet onClose={() => setEditing(false)} />}
       {contacting && <ContactSheet onClose={() => setContacting(false)} />}
@@ -180,14 +181,14 @@ function EditProfileSheet({ onClose }: { onClose: () => void }) {
         className={`${inputClass} mb-3`}
       />
       <div className="flex gap-2">
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           onClick={onClose}
           className="flex-1 rounded-xl bg-muted py-2.5 text-xs font-bold"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button variant="plain" size="plain"
           type="button"
           onClick={() => {
             update((s) => ({
@@ -200,7 +201,7 @@ function EditProfileSheet({ onClose }: { onClose: () => void }) {
           className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
         >
           Save
-        </button>
+        </Button>
       </div>
     </Sheet>
   );
@@ -226,14 +227,14 @@ function ContactSheet({ onClose }: { onClose: () => void }) {
         className={`${inputClass} mb-3`}
       />
       <div className="flex gap-2">
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           onClick={onClose}
           className="flex-1 rounded-xl bg-muted py-2.5 text-xs font-bold"
         >
           Close
-        </button>
-        <button
+        </Button>
+        <Button variant="plain" size="plain"
           type="button"
           onClick={() => {
             const text = message.trim();
@@ -254,7 +255,7 @@ function ContactSheet({ onClose }: { onClose: () => void }) {
           className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
         >
           Send Message
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

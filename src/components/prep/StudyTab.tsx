@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { FRAMEWORK_UNITS } from "@/data/framework";
 import { usePrep } from "./context";
@@ -31,6 +32,7 @@ export function StudyTab() {
   const currentIdx = foundIdx >= 0 ? foundIdx : 0;
   const unit = FRAMEWORK_UNITS[currentIdx];
   if (!unit) return null;
+  const unitId = unit.id;
   const previousUnit = FRAMEWORK_UNITS[currentIdx - 1];
   const nextUnit = FRAMEWORK_UNITS[currentIdx + 1];
   const isCompleted = completedUnits.includes(unit.id);
@@ -70,9 +72,9 @@ export function StudyTab() {
       selectedUnitId: nextUnit?.id ?? s.selectedUnitId,
       user: {
         ...s.user,
-        completedUnits: s.user.completedUnits.includes(unit!.id)
+        completedUnits: s.user.completedUnits.includes(unitId)
           ? s.user.completedUnits
-          : [...s.user.completedUnits, unit!.id],
+          : [...s.user.completedUnits, unitId],
       },
     }));
     toast("Section marked complete!");
@@ -83,7 +85,7 @@ export function StudyTab() {
       ...s,
       highlights: [
         ...s.highlights.filter((h) => h.paragraphId !== paragraphId),
-        { paragraphId, unitId: unit!.id, color },
+        { paragraphId, unitId: unitId, color },
       ],
     }));
     toast("Highlight saved");
@@ -101,8 +103,8 @@ export function StudyTab() {
     update((s) => ({
       ...s,
       bookmarks: isBookmarked
-        ? s.bookmarks.filter((id) => id !== unit!.id)
-        : [...s.bookmarks, unit!.id],
+        ? s.bookmarks.filter((id) => id !== unitId)
+        : [...s.bookmarks, unitId],
     }));
     toast(isBookmarked ? "Bookmark removed" : "Bookmarked unit");
   }
@@ -149,14 +151,14 @@ export function StudyTab() {
             className="w-full min-w-0 bg-transparent text-xs font-medium outline-hidden"
           />
           {query && (
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               aria-label="Clear search"
               onClick={() => setQuery("")}
               className="px-1.5 text-xs font-bold text-danger"
             >
               ✕
-            </button>
+            </Button>
           )}
         </div>
         <div className="scroll-thin flex gap-1.5 overflow-x-auto pb-1">
@@ -169,7 +171,7 @@ export function StudyTab() {
             const done = completedUnits.includes(u.id);
             const active = u.id === unit.id;
             return (
-              <button
+              <Button variant="plain" size="plain"
                 key={u.id}
                 type="button"
                 aria-current={active ? "true" : undefined}
@@ -192,7 +194,7 @@ export function StudyTab() {
                 <span>
                   {u.order}. {u.cluster.split(" ")[0]}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -211,7 +213,7 @@ export function StudyTab() {
               <Bi lang={lang} en={unit.titleEn} am={unit.titleAm} />
             </h2>
           </div>
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             onClick={toggleBookmark}
             aria-pressed={isBookmarked}
@@ -219,7 +221,7 @@ export function StudyTab() {
             className="shrink-0 rounded-xl bg-muted p-2 text-sm"
           >
             {isBookmarked ? "🔖" : "📑"}
-          </button>
+          </Button>
         </div>
 
         {!unlocked(currentIdx) && previousUnit ? (
@@ -231,13 +233,13 @@ export function StudyTab() {
               Complete the previous unit's 4-question quiz with at least 3 of 4 correct to unlock
               this section, or turn off the Quiz Gate in Setup or Profile.
             </p>
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               onClick={() => setQuizUnitId(previousUnit.id)}
               className="rounded-xl bg-primary px-3.5 py-2 font-bold text-primary-foreground"
             >
               Take Previous Unit Quiz
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -265,7 +267,7 @@ export function StudyTab() {
                       <div className="flex items-center gap-1.5">
                         <span className="opacity-60">Highlight:</span>
                         {HIGHLIGHT_COLORS.map((color) => (
-                          <button
+                          <Button variant="plain" size="plain"
                             key={color}
                             type="button"
                             aria-label={`Highlight ${color}`}
@@ -277,22 +279,22 @@ export function StudyTab() {
                           />
                         ))}
                         {hl && (
-                          <button
+                          <Button variant="plain" size="plain"
                             type="button"
                             onClick={() => clearHighlight(p.id)}
                             className="ml-1 text-[10px] font-bold text-danger"
                           >
                             Clear
-                          </button>
+                          </Button>
                         )}
                       </div>
-                      <button
+                      <Button variant="plain" size="plain"
                         type="button"
                         onClick={() => setNoteUnit(unit)}
                         className="font-bold text-emphasis"
                       >
                         + Note
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -300,39 +302,39 @@ export function StudyTab() {
             </div>
 
             <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
-              <button
+              <Button variant="plain" size="plain"
                 type="button"
                 disabled={!previousUnit}
                 onClick={() => previousUnit && select(previousUnit.id)}
                 className="rounded-xl bg-muted px-3 py-2.5 text-xs font-bold disabled:opacity-35"
               >
                 ← Prev
-              </button>
+              </Button>
               {gate ? (
-                <button
+                <Button variant="plain" size="plain"
                   type="button"
                   onClick={() => setQuizUnitId(unit.id)}
                   className="flex-1 rounded-xl bg-primary px-3 py-2.5 text-xs font-extrabold text-primary-foreground shadow transition hover:opacity-90"
                 >
                   {isCompleted ? "✅ Retake Unit Quiz (4 Qs)" : "🎯 Complete & Take 4-Q Quiz"}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button variant="plain" size="plain"
                   type="button"
                   onClick={markComplete}
                   className="flex-1 rounded-xl bg-primary px-3 py-2.5 text-xs font-extrabold text-primary-foreground shadow transition hover:opacity-90"
                 >
                   {isCompleted ? "✅ Completed (Next →)" : "Mark Section Complete →"}
-                </button>
+                </Button>
               )}
-              <button
+              <Button variant="plain" size="plain"
                 type="button"
                 disabled={!nextUnit}
                 onClick={goNext}
                 className="rounded-xl bg-muted px-3 py-2.5 text-xs font-bold disabled:opacity-35"
               >
                 Next →
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -399,20 +401,20 @@ function NoteSheet({ unit, onClose }: { unit: Unit; onClose: () => void }) {
         className={`${inputClass} mb-3`}
       />
       <div className="flex gap-2">
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           onClick={onClose}
           className="flex-1 rounded-xl bg-muted py-2.5 text-xs font-bold"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button variant="plain" size="plain"
           type="button"
           onClick={save}
           className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
         >
           Save Note
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

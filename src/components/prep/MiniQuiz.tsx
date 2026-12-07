@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { FRAMEWORK_UNITS } from "@/data/framework";
 import { QUESTION_BANK } from "@/data/questions";
@@ -46,9 +47,9 @@ export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => voi
           <span className="text-[11px] font-extrabold text-emphasis">
             UNIT QUIZ • Q{idx + 1}/{questions.length}
           </span>
-          <button type="button" onClick={onExit} className="text-xs font-bold text-danger">
+          <Button variant="plain" size="plain" type="button" onClick={onExit} className="text-xs font-bold text-danger">
             Exit
-          </button>
+          </Button>
         </div>
         <div className="text-xs font-bold text-muted-foreground">{unit?.titleEn}</div>
 
@@ -59,7 +60,7 @@ export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => voi
 
         <div className="space-y-2">
           {text.options.map((opt, i) => (
-            <button
+            <Button variant="plain" size="plain"
               key={i}
               type="button"
               aria-pressed={selected === i}
@@ -77,35 +78,35 @@ export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => voi
                   {question.am.options[i]}
                 </span>
               )}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="flex justify-between pt-2">
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             disabled={idx === 0}
             onClick={() => setIdx((i) => Math.max(0, i - 1))}
             className="rounded-xl bg-muted px-3.5 py-2 text-xs font-bold disabled:opacity-35"
           >
             ← Back
-          </button>
+          </Button>
           {isLast ? (
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               onClick={submit}
               className="rounded-xl bg-gold-strong px-4 py-2 text-xs font-extrabold text-gold-foreground"
             >
               Submit Quiz ✓
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               onClick={() => setIdx((i) => i + 1)}
               className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
             >
               Next →
-            </button>
+            </Button>
           )}
         </div>
       </Card>
@@ -153,20 +154,20 @@ export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => voi
       </div>
 
       <div className="flex gap-2 pt-1">
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           onClick={retry}
           className="flex-1 rounded-xl bg-muted py-2.5 text-xs font-bold"
         >
           Retry Quiz
-        </button>
-        <button
+        </Button>
+        <Button variant="plain" size="plain"
           type="button"
           onClick={onExit}
           className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-extrabold text-primary-foreground"
         >
           Back to Reader
-        </button>
+        </Button>
       </div>
     </Card>
   );

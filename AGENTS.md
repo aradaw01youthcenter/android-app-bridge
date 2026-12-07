@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the study experience behind a lazy browser-only boundary on the public index route; the fixed bilingual corpus and session-dependent UI do not belong in SSR memory.
+- Cloud Auth owns visitor sessions, with one root auth listener and Google through the generated managed helper; this prevents competing session subscriptions.
+- Store each user's progress in their own RLS-scoped `study_progress` row and serialize writes; never save a different user's data on account switches.
+- Keep competency scoring, unlock thresholds, premium limits and question selection in the pure logic module with concrete tests; this avoids divergent rules between screens.
+- Persist timed exam deadlines, not countdown ticks; this makes refreshes and backgrounding preserve elapsed time without per-second database writes.
+- Home-screen support is manifest-only; do not add offline caching unless explicitly requested, because sign-in and Cloud saving need the network.
+- Never simulate payment confirmation or grant premium access from a payment button; enable a real provider before accepting payment.

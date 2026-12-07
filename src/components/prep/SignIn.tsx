@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { lovable } from "@/integrations/lovable";
 import { BrandHeader, Frame } from "./Frame";
@@ -34,11 +35,11 @@ export function SignIn() {
               እድገትዎን፣ ማድመቂያዎችዎን እና ማስታወሻዎችዎን ለማስቀመጥ ይግቡ።
             </span>
           </p>
-          <button
+          <Button variant="plain" size="plain"
             type="button"
             onClick={handleGoogle}
             disabled={busy}
-            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-google-border bg-google-surface px-3 text-sm leading-5 font-medium text-google-text transition hover:opacity-90 disabled:opacity-60"
+            className="[&_svg]:size-[18px] flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-google-border bg-google-surface px-3 text-sm leading-5 font-medium text-google-text transition hover:opacity-90 disabled:opacity-60"
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
               <path
@@ -59,7 +60,7 @@ export function SignIn() {
               />
             </svg>
             {busy ? "Opening Google…" : "Continue with Google"}
-          </button>
+          </Button>
           {error && (
             <p role="alert" className="text-xs font-semibold text-danger">
               {error}

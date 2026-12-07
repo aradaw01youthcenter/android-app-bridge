@@ -1,0 +1,15 @@
+{
+  "source": "Uploaded standalone HTML prototype",
+  "capabilities": [
+    {"capability":"code and bilingual content","source":"16 units and 16 questions embedded in HTML","outcome":"React study reader, quizzes, exams, saved items, setup and profile","status":"implemented","next_action":"Verify main flows"},
+    {"capability":"schema and records","source":"Browser-only sample localStorage; no remote database or exports","outcome":"Private Cloud study_progress table; no fabricated sample ownership","status":"implemented","next_action":"Verify a real signed-in write and read"},
+    {"capability":"auth identities","source":"Simulated Google, Facebook and phone login; no real accounts","outcome":"Real managed Google sign-in, selected by user","status":"implemented","next_action":"Verify signed-in app and Google redirect"},
+    {"capability":"authorization","source":"No access checks in prototype","outcome":"Authenticated-only row ownership policies","status":"implemented","next_action":"Verify cross-user isolation"},
+    {"capability":"payments","source":"Simulated Chapa/Telebirr 149 ETB purchase; no gateway credentials or provider calls","outcome":"Preserved price and premium threshold; payment buttons unavailable instead of claiming fake payment success","status":"pending","next_action":"Connect a real payment provider before accepting money"},
+    {"capability":"support messages","source":"Local-only messages with simulated support receipt","outcome":"Messages saved in user's Cloud progress; no promised support delivery","status":"implemented","next_action":"Verify saved message"},
+    {"capability":"storage bytes, providers, endpoints, callbacks, webhooks, schedules and secrets","source":"None in uploaded file; Tailwind CDN and Google Fonts only","outcome":"Bundled styles, retained fonts, no external production callers detected","status":"not_applicable","next_action":null},
+    {"capability":"Android delivery","source":"HTML mobile prototype, not a native Android project","outcome":"Phone-first web app with home-screen manifest","status":"implemented","next_action":"Native Android/APK delivery unsupported by this project"},
+    {"capability":"GitHub cutover","source":"User requested GitHub connection","outcome":"Project code saved; repository connection is user-controlled in Lovable settings","status":"pending","next_action":"User connects GitHub in Project settings → Git"},
+    {"capability":"verification","source":"Recreated app","outcome":"Tests and signed-in browser check","status":"pending","next_action":"Run checks"}
+  ]
+}

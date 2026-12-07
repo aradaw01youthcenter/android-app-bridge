@@ -22,7 +22,6 @@ export function Frame({ theme = "light", children }: { theme?: Theme; children: 
 export function BrandHeader() {
   return (
     <div className="bg-brand-gradient relative overflow-hidden rounded-3xl p-5 text-brand-foreground shadow-lg">
-      <div className="absolute -top-6 -right-6 h-28 w-28 rounded-full bg-gold/15" />
       <div className="mb-3 flex items-center gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold text-sm font-extrabold text-gold-foreground shadow">
           ብቃት

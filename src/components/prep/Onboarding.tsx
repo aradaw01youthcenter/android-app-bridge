@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { usePrep } from "./context";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "./logic";
 import type { Language, Theme } from "./types";
@@ -84,22 +85,22 @@ export function Onboarding() {
             Font Size ({prefs.fontSize}px)
           </span>
           <div className="flex items-center gap-2">
-            <button
+            <Button variant="plain" size="plain"
               type="button"
               aria-label="Smaller text"
               onClick={() => setPrefs({ fontSize: Math.max(MIN_FONT_SIZE, prefs.fontSize - 1) })}
               className="h-8 w-8 rounded-xl bg-muted font-bold"
             >
               A-
-            </button>
-            <button
+            </Button>
+            <Button variant="plain" size="plain"
               type="button"
               aria-label="Larger text"
               onClick={() => setPrefs({ fontSize: Math.min(MAX_FONT_SIZE, prefs.fontSize + 1) })}
               className="h-8 w-8 rounded-xl bg-muted font-bold"
             >
               A+
-            </button>
+            </Button>
           </div>
         </div>
       </Card>
@@ -111,7 +112,7 @@ export function Onboarding() {
             4-question unit quiz after reading each section
           </div>
         </div>
-        <button
+        <Button variant="plain" size="plain"
           type="button"
           aria-pressed={prefs.quizGateEnabled}
           onClick={() => setPrefs({ quizGateEnabled: !prefs.quizGateEnabled })}
@@ -122,10 +123,10 @@ export function Onboarding() {
           }
         >
           {prefs.quizGateEnabled ? "ENABLED" : "DISABLED"}
-        </button>
+        </Button>
       </Card>
 
-      <button
+      <Button variant="plain" size="plain"
         type="button"
         onClick={() => {
           update((s) => ({ ...s, onboarded: true, activeTab: "study" }));
@@ -134,7 +135,7 @@ export function Onboarding() {
         className="bg-action-gradient w-full rounded-2xl py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition hover:opacity-95"
       >
         Start Studying / ጥናት ጀምር →
-      </button>
+      </Button>
     </div>
   );
 }
