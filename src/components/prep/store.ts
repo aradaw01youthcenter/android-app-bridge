@@ -8,7 +8,7 @@ export function defaultState(name = ""): AppState {
     user: {
       name,
       nameAm: "",
-      isPremium: false,
+      premiumQuestions: 0,
       streakDays: 0,
       lastStudyDay: null,
       completedUnits: [],
@@ -36,10 +36,17 @@ export function defaultState(name = ""): AppState {
 export function mergeState(saved: Partial<AppState> | null, name = ""): AppState {
   const base = defaultState(name);
   if (!saved) return base;
+  const savedUser = (saved.user ?? {}) as Partial<AppState["user"]> & { isPremium?: boolean };
+  const { isPremium: legacyPremium, ...savedUserRest } = savedUser;
   const merged: AppState = {
     ...base,
     ...saved,
-    user: { ...base.user, ...saved.user },
+    user: {
+      ...base.user,
+      ...savedUserRest,
+      // Older saves had a single paid flag; it meant the full pack.
+      premiumQuestions: savedUserRest.premiumQuestions ?? (legacyPremium ? 200 : 0),
+    },
     prefs: { ...base.prefs, ...saved.prefs },
     examConfig: { ...base.examConfig, ...saved.examConfig },
   };

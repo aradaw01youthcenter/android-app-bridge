@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { PrepContext } from "./context";
 import { ExamTab } from "./ExamTab";
 import { Frame, Splash } from "./Frame";
-import { gradeExam, PREMIUM_PRICE_ETB, questionsByIds, scorePct } from "./logic";
+import { gradeExam, PACKAGES, packageFor, pricePerQuestion, questionsByIds, scorePct } from "./logic";
 import { Onboarding } from "./Onboarding";
 import { fetchProgress, saveProgress } from "./progress";
 import { ProfileTab } from "./ProfileTab";
@@ -234,10 +234,18 @@ function StudyApp({ user, saved }: { user: User; saved: Partial<AppState> | null
                 <span className="rounded-full bg-gold/25 px-2.5 py-0.5 text-[10px] font-extrabold text-gold-ink uppercase">Premium Exam Pass</span>
                 <Button variant="plain" size="plain" aria-label="Close" onClick={() => setModal(null)}>✕</Button>
               </div>
-              <h3 className="text-base font-extrabold">Unlock Full Exam Bank (50–200 Qs)</h3>
-              <p className="text-xs leading-relaxed text-muted-foreground">You selected <b>{modal.count} questions</b>. Payments are not available yet; you can continue with the free exams.</p>
-              <div className="flex items-center justify-between rounded-2xl bg-muted p-3 text-xs">
-                <span className="font-bold">Full Competency Exam Pass</span><span className="text-base font-extrabold text-emphasis">{PREMIUM_PRICE_ETB} ETB</span>
+              <h3 className="text-base font-extrabold">Unlock More Exam Questions (50–200 Qs)</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">You selected <b>{modal.count} questions</b>. A pack also opens every smaller exam. Payments are not available yet; you can continue with the free exams.</p>
+              <div className="space-y-1.5">
+                {PACKAGES.map((pack) => {
+                  const picked = packageFor(modal.count)?.count === pack.count;
+                  return (
+                    <div key={pack.count} className={`flex items-center justify-between rounded-2xl border p-3 text-xs ${picked ? "border-primary bg-primary/10" : "border-border bg-muted"}`}>
+                      <span className="font-bold">{pack.count} questions<span className="block text-[10px] font-medium text-muted-foreground">{pricePerQuestion(pack).toFixed(2)} ETB per question</span></span>
+                      <span className="text-base font-extrabold text-emphasis">{pack.priceEtb} ETB</span>
+                    </div>
+                  );
+                })}
               </div>
               <Button variant="plain" size="plain" disabled className="w-full rounded-2xl bg-info px-4 py-3 text-xs font-extrabold text-info-foreground">Pay with Telebirr / በቴሌብር ይክፈሉ</Button>
               <Button variant="plain" size="plain" disabled className="w-full rounded-2xl bg-primary px-4 py-3 text-xs font-extrabold text-primary-foreground">Pay with Chapa (CBE / Bank / Card)</Button>

@@ -91,7 +91,8 @@ export interface AppState {
   user: {
     name: string;
     nameAm: string;
-    isPremium: boolean;
+    /** The largest paid question pack bought (0 = free tier). */
+    premiumQuestions: number;
     streakDays: number;
     lastStudyDay: string | null;
     completedUnits: string[];

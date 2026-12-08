@@ -3,10 +3,12 @@ import { QUESTION_BANK } from "@/data/questions";
 import { usePrep } from "./context";
 import {
   QUESTION_COUNTS,
+  availableQuestionCount,
   buildExam,
   examDurationSec,
   formatSeconds,
   needsPremium,
+  packageFor,
   questionsByIds,
 } from "./logic";
 import type { ExamMode, JobTier, Language } from "./types";
@@ -33,12 +35,16 @@ export function ExamTab() {
   if (state.examSession) return <ExamRunner />;
 
   const cfg = state.examConfig;
-  const { isPremium } = state.user;
+  const { premiumQuestions } = state.user;
+  const available = availableQuestionCount(QUESTION_BANK, cfg.jobTier);
   const setCfg = (change: Partial<typeof cfg>) =>
     update((s) => ({ ...s, examConfig: { ...s.examConfig, ...change } }));
 
+  const tooMany = cfg.questionCount > available;
+
   function start() {
-    if (needsPremium(cfg.questionCount) && !isPremium) {
+    if (tooMany) return;
+    if (needsPremium(cfg.questionCount, premiumQuestions)) {
       openPremium(cfg.questionCount);
       return;
     }
@@ -73,12 +79,12 @@ export function ExamTab() {
           </div>
           <span
             className={
-              isPremium
+              premiumQuestions > 0
                 ? "rounded-full bg-gold px-2.5 py-1 text-[10px] font-extrabold text-gold-foreground"
                 : "rounded-full bg-brand-foreground/15 px-2.5 py-1 text-[10px] font-extrabold"
             }
           >
-            {isPremium ? "★ PREMIUM" : "FREE TIER"}
+            {premiumQuestions > 0 ? `★ ${premiumQuestions} PACK` : "FREE TIER"}
           </span>
         </div>
         <p className="mt-1 text-[11px] opacity-85">
@@ -106,25 +112,30 @@ export function ExamTab() {
       <Card className="space-y-2 p-3.5">
         <div className="flex justify-between gap-2 text-xs font-bold">
           <span>2. Number of Questions / የጥያቄ ብዛት</span>
-          <span className="shrink-0 text-[10px] text-gold-ink">50–200 Qs: Premium Pack</span>
+          <span className="shrink-0 text-[10px] text-gold-ink">50–200 Qs: Premium Packs</span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {QUESTION_COUNTS.map((count) => {
-            const locked = needsPremium(count) && !isPremium;
+            const locked = needsPremium(count, premiumQuestions);
+            const soon = count > available;
             return (
               <Choice
                 key={count}
                 active={cfg.questionCount === count}
-                aria-label={locked ? `${count} questions (Premium)` : `${count} questions`}
+                disabled={soon}
+                aria-label={soon ? `${count} questions (coming soon)` : locked ? `${count} questions (Premium)` : `${count} questions`}
                 onClick={() => (locked ? openPremium(count) : setCfg({ questionCount: count }))}
-                className="py-2 font-extrabold"
+                className="py-2 font-extrabold disabled:opacity-40"
               >
                 {count}
-                {locked && <span className="block text-[9px]">🔒</span>}
+                {soon ? <span className="block text-[9px]">soon</span> : locked && <span className="block text-[9px]">🔒 {packageFor(count)?.priceEtb} ETB</span>}
               </Choice>
             );
           })}
         </div>
+        <p className="text-[10px] text-muted-foreground">
+          {available} different questions are available for this tier. Questions never repeat inside an exam.
+        </p>
       </Card>
 
       <Card className="space-y-2.5 p-3.5">
@@ -163,10 +174,16 @@ export function ExamTab() {
       <Button variant="plain" size="plain"
         type="button"
         onClick={start}
-        className="bg-action-gradient w-full rounded-2xl py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition hover:opacity-95"
+        disabled={tooMany}
+        className="bg-action-gradient w-full rounded-2xl py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition hover:opacity-95 disabled:opacity-50"
       >
         Start Exam ({cfg.jobTier} • {cfg.questionCount} Qs) →
       </Button>
+      {tooMany && (
+        <p role="status" className="text-center text-[11px] font-semibold text-danger">
+          This tier has {available} questions for now. Choose a smaller exam.
+        </p>
+      )}
 
       {last && (
         <Card className="space-y-2 p-3.5">

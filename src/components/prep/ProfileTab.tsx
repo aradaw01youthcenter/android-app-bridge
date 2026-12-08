@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
+import { Info, Mail, Settings } from "lucide-react";
 import { useState } from "react";
 import { usePrep } from "./context";
-import { PREMIUM_PRICE_ETB } from "./logic";
+import { AboutSheet, ContactSheet } from "./AboutContact";
+import { PACKAGES } from "./logic";
 import type { Language, Theme } from "./types";
 import { Card, Choice, Sheet, inputClass } from "./ui";
 
@@ -11,6 +13,7 @@ export function ProfileTab() {
   const { state, update, openPremium, openWizard, signOut, email } = usePrep();
   const [editing, setEditing] = useState(false);
   const [contacting, setContacting] = useState(false);
+  const [about, setAbout] = useState(false);
   const { user, prefs } = state;
   const displayName = user.name || email || "Civil Servant";
   const setPrefs = (change: Partial<typeof prefs>) =>
@@ -30,7 +33,7 @@ export function ProfileTab() {
             )}
             <div className="truncate text-[11px] text-muted-foreground">{email}</div>
             <div className="mt-0.5 text-[10px] font-bold text-emphasis">
-              Google • {user.isPremium ? "Premium Active" : "Standard Access"}
+              Google • {user.premiumQuestions > 0 ? `Premium ${user.premiumQuestions} Pack` : "Standard Access"}
             </div>
           </div>
         </div>
@@ -100,13 +103,13 @@ export function ProfileTab() {
           </div>
         </div>
 
-        {!user.isPremium && (
+        {user.premiumQuestions < PACKAGES[PACKAGES.length - 1]!.count && (
           <Button variant="plain" size="plain"
             type="button"
-            onClick={() => openPremium(100)}
+            onClick={() => openPremium(50)}
             className="w-full rounded-xl bg-gold py-2.5 text-xs font-extrabold text-gold-foreground"
           >
-            ★ Upgrade via Chapa / Telebirr ({PREMIUM_PRICE_ETB} ETB)
+            ★ Premium Packs from {PACKAGES[0].priceEtb} ETB
           </Button>
         )}
       </Card>
@@ -118,20 +121,27 @@ export function ProfileTab() {
           Competency Framework (Meskerem 2017). Independent study aid; not an official government
           portal.
         </p>
-        <div className="flex gap-2 pt-1">
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          <Button variant="plain" size="plain"
+            type="button"
+            onClick={() => setAbout(true)}
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-primary py-2 font-bold text-primary-foreground"
+          >
+            <Info className="size-4" aria-hidden /> About / ስለ እኛ
+          </Button>
           <Button variant="plain" size="plain"
             type="button"
             onClick={() => setContacting(true)}
-            className="flex-1 rounded-xl bg-primary py-2 font-bold text-primary-foreground"
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-primary py-2 font-bold text-primary-foreground"
           >
-            ✉️ Contact Us / ያግኙን
+            <Mail className="size-4" aria-hidden /> Contact / ያግኙን
           </Button>
           <Button variant="plain" size="plain"
             type="button"
             onClick={openWizard}
-            className="flex-1 rounded-xl bg-muted py-2 font-bold"
+            className="flex flex-col items-center gap-0.5 rounded-xl bg-muted py-2 font-bold"
           >
-            Study Setup
+            <Settings className="size-4" aria-hidden /> Study Setup
           </Button>
         </div>
       </Card>
@@ -146,6 +156,7 @@ export function ProfileTab() {
 
       {editing && <EditProfileSheet onClose={() => setEditing(false)} />}
       {contacting && <ContactSheet onClose={() => setContacting(false)} />}
+      {about && <AboutSheet onClose={() => setAbout(false)} />}
     </div>
   );
 }
@@ -201,60 +212,6 @@ function EditProfileSheet({ onClose }: { onClose: () => void }) {
           className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
         >
           Save
-        </Button>
-      </div>
-    </Sheet>
-  );
-}
-
-function ContactSheet({ onClose }: { onClose: () => void }) {
-  const { update, toast } = usePrep();
-  const [message, setMessage] = useState("");
-
-  return (
-    <Sheet label="Contact support" onClose={onClose}>
-      <h3 className="mb-1 text-base font-extrabold">Contact Support / ድጋፍ ያግኙ</h3>
-      <p className="mb-3 text-[11px] text-muted-foreground">
-        Send feedback on questions, Amharic/English text, or exam features.
-      </p>
-      <textarea
-        rows={3}
-        value={message}
-        maxLength={1000}
-        onChange={(e) => setMessage(e.target.value)}
-        aria-label="Your message"
-        placeholder="Your message..."
-        className={`${inputClass} mb-3`}
-      />
-      <div className="flex gap-2">
-        <Button variant="plain" size="plain"
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-xl bg-muted py-2.5 text-xs font-bold"
-        >
-          Close
-        </Button>
-        <Button variant="plain" size="plain"
-          type="button"
-          onClick={() => {
-            const text = message.trim();
-            if (!text) {
-              toast("Please write a message first.");
-              return;
-            }
-            update((s) => ({
-              ...s,
-              supportMessages: [
-                ...s.supportMessages,
-                { msg: text, at: new Date().toISOString() },
-              ].slice(-50),
-            }));
-            onClose();
-            toast("Message saved with your account.");
-          }}
-          className="flex-1 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
-        >
-          Send Message
         </Button>
       </div>
     </Sheet>

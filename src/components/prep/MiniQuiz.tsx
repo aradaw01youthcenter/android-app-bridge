@@ -9,7 +9,9 @@ import { Card } from "./ui";
 
 export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => void }) {
   const { state, update, lang } = usePrep();
-  const questions = useMemo(() => pickMiniQuiz(QUESTION_BANK, unitId), [unitId]);
+  const [round, setRound] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const questions = useMemo(() => pickMiniQuiz(QUESTION_BANK, unitId), [unitId, round]);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [finished, setFinished] = useState(false);
@@ -32,9 +34,21 @@ export function MiniQuiz({ unitId, onExit }: { unitId: string; onExit: () => voi
   }
 
   function retry() {
+    setRound((r) => r + 1);
     setIdx(0);
     setAnswers({});
     setFinished(false);
+  }
+
+  if (questions.length === 0) {
+    return (
+      <Card className="space-y-3 rounded-3xl p-4 text-center">
+        <p className="text-sm font-bold">No quiz questions for this unit yet.</p>
+        <Button variant="plain" size="plain" type="button" onClick={onExit} className="w-full rounded-xl bg-primary py-2.5 text-xs font-extrabold text-primary-foreground">
+          Back to Reader
+        </Button>
+      </Card>
+    );
   }
 
   if (!finished && question) {
