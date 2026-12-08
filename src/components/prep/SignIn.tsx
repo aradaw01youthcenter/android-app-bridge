@@ -1,12 +1,50 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { lovable } from "@/integrations/lovable";
+import { supabase } from "@/integrations/supabase/client";
 import { BrandHeader, Frame } from "./Frame";
-import { Card } from "./ui";
+import { Card, inputClass } from "./ui";
 
 export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [creating, setCreating] = useState(false);
+  // Google sign-in goes through Lovable's hosted page, which the installed Android app does not have.
+  const native = Capacitor.isNativePlatform();
+
+  async function handleEmail(e: { preventDefault: () => void }) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    const address = email.trim();
+    if (!address || password.length < 6) {
+      setError("Enter your email and a password of at least 6 characters. / ኢሜይልዎን እና ቢያንስ 6 ቁምፊዎች ያለው የይለፍ ቃል ያስገቡ።");
+      return;
+    }
+    setBusy(true);
+    if (creating) {
+      const { data, error: err } = await supabase.auth.signUp({ email: address, password });
+      setBusy(false);
+      if (err) {
+        setError("Could not create the account. Try again, or sign in if you already have one. / አካውንት መፍጠር አልተቻለም። እንደገና ይሞክሩ፤ አካውንት ካለዎት ይግቡ።");
+        return;
+      }
+      if (!data.session) {
+        setInfo("Account created. Check your email to confirm it, then sign in. / አካውንት ተፈጥሯል። ለማረጋገጥ ኢሜይልዎን ይመልከቱ፤ ከዚያ ይግቡ።");
+        setCreating(false);
+      }
+      return;
+    }
+    const { error: err } = await supabase.auth.signInWithPassword({ email: address, password });
+    setBusy(false);
+    if (err) {
+      setError("Email or password is not correct. / ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።");
+    }
+  }
 
   async function handleGoogle() {
     setBusy(true);
@@ -35,6 +73,8 @@ export function SignIn() {
               እድገትዎን፣ ማድመቂያዎችዎን እና ማስታወሻዎችዎን ለማስቀመጥ ይግቡ።
             </span>
           </p>
+          {!native && (
+            <>
           <Button variant="plain" size="plain"
             type="button"
             onClick={handleGoogle}
@@ -61,6 +101,26 @@ export function SignIn() {
             </svg>
             {busy ? "Opening Google…" : "Continue with Google"}
           </Button>
+              <div className="text-center text-[11px] text-muted-foreground">or / ወይም</div>
+            </>
+          )}
+          <form onSubmit={handleEmail} className="space-y-2.5">
+            <label htmlFor="auth-email" className="block text-xs font-bold">Email / ኢሜይል</label>
+            <input id="auth-email" type="email" autoComplete="email" value={email} onChange={(ev) => setEmail(ev.target.value)} className={inputClass} />
+            <label htmlFor="auth-password" className="block text-xs font-bold">Password / የይለፍ ቃል</label>
+            <input id="auth-password" type="password" autoComplete={creating ? "new-password" : "current-password"} value={password} onChange={(ev) => setPassword(ev.target.value)} className={inputClass} />
+            <Button variant="plain" size="plain" type="submit" disabled={busy} className="w-full rounded-xl bg-primary py-3 text-sm font-extrabold text-primary-foreground disabled:opacity-60">
+              {busy ? "…" : creating ? "Create account / አካውንት ፍጠር" : "Sign in / ግባ"}
+            </Button>
+            <Button variant="plain" size="plain" type="button" onClick={() => { setCreating((c) => !c); setError(null); setInfo(null); }} className="w-full text-xs font-bold text-emphasis underline">
+              {creating ? "I already have an account / አካውንት አለኝ" : "New here? Create an account / አዲስ ነዎት? አካውንት ይፍጠሩ"}
+            </Button>
+          </form>
+          {info && (
+            <p role="status" className="text-xs font-semibold text-emphasis">
+              {info}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-xs font-semibold text-danger">
               {error}
