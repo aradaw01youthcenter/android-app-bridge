@@ -1,7 +1,8 @@
 // Study content. Loaded only in the browser (see AGENTS.md).
 import type { Question } from "@/components/prep/types";
+import { MORE_QUESTIONS } from "./questions-more";
 
-export const QUESTION_BANK: Question[] = [
+const CORE_QUESTIONS: Question[] = [
   {
     "id": "q1",
     "unitId": "p1-u1",
@@ -451,3 +452,5 @@ export const QUESTION_BANK: Question[] = [
     }
   }
 ];
+
+export const QUESTION_BANK: Question[] = [...CORE_QUESTIONS, ...MORE_QUESTIONS];

@@ -4,14 +4,34 @@ import type { Answers, ExamResult, JobTier, Question, Unit } from "./types";
 /** A unit quiz is passed only with a score above this percentage (3 of 4 passes, 2 of 4 does not). */
 export const PASS_MARK_PCT = 70;
 export const MINI_QUIZ_SIZE = 4;
-export const QUESTION_COUNTS = [10, 20, 50, 100, 200] as const;
-/** Exams with this many questions or more need the paid pass. */
-export const PREMIUM_FROM_COUNT = 50;
-export const PREMIUM_PRICE_ETB = 149;
+export const QUESTION_COUNTS = [10, 20, 50, 100, 150, 200] as const;
+/** Exams with up to this many questions are free. */
+export const FREE_MAX_COUNT = 20;
+
+/**
+ * Paid question packs. A pack unlocks exams up to its size, so the 100-question pack also opens
+ * the 50-question exam. The price per question falls as the pack grows, which nudges buyers to
+ * the larger packs while keeping the first purchase small. 200 questions is capped at 100 ETB.
+ */
+export const PACKAGES = [
+  { count: 50, priceEtb: 40 },
+  { count: 100, priceEtb: 70 },
+  { count: 150, priceEtb: 90 },
+  { count: 200, priceEtb: 100 },
+] as const;
+export type Package = (typeof PACKAGES)[number];
+
+/** The smallest pack that opens an exam of this size, or undefined for free or oversized exams. */
+export const packageFor = (questionCount: number): Package | undefined =>
+  PACKAGES.find((p) => p.count >= questionCount);
+
+export const pricePerQuestion = (pack: Package) => pack.priceEtb / pack.count;
 export const MIN_FONT_SIZE = 13;
 export const MAX_FONT_SIZE = 19;
 
-export const needsPremium = (questionCount: number) => questionCount >= PREMIUM_FROM_COUNT;
+/** An exam needs a paid pack when it is above the free size and larger than the pack already bought. */
+export const needsPremium = (questionCount: number, unlockedCount = 0) =>
+  questionCount > FREE_MAX_COUNT && questionCount > unlockedCount;
 
 export const scorePct = (correct: number, total: number) =>
   total === 0 ? 0 : Math.round((correct / total) * 100);
@@ -30,29 +50,43 @@ export function isUnitUnlocked(
   return previous ? completedUnitIds.includes(previous.id) : true;
 }
 
-/** The unit's own questions first, then its cluster, then the rest of the bank. */
-export function pickMiniQuiz(bank: Question[], unitId: string): Question[] {
-  const own = bank.filter((q) => q.unitId === unitId);
-  const cluster = own[0]?.cluster;
-  const sameCluster = bank.filter((q) => q.unitId !== unitId && q.cluster === cluster);
-  const rest = bank.filter((q) => q.unitId !== unitId && q.cluster !== cluster);
-  return [...own, ...sameCluster, ...rest].slice(0, MINI_QUIZ_SIZE);
+type Random = () => number;
+
+/** Fisher-Yates shuffle that leaves the input untouched. */
+export function shuffled<T>(items: readonly T[], random: Random = Math.random): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    const a = copy[i] as T;
+    copy[i] = copy[j] as T;
+    copy[j] = a;
+  }
+  return copy;
+}
+
+/** A unit quiz uses only that unit's own question bank, in a fresh order each time. */
+export function pickMiniQuiz(bank: Question[], unitId: string, random: Random = Math.random): Question[] {
+  return shuffled(
+    bank.filter((q) => q.unitId === unitId),
+    random,
+  ).slice(0, MINI_QUIZ_SIZE);
 }
 
 export function countCorrect(questions: Question[], answers: Answers): number {
   return questions.reduce((sum, q, i) => (answers[i] === q.en.answer ? sum + 1 : sum), 0);
 }
 
-/** Questions for the chosen tier (plus those for all tiers), repeated until the count is reached. */
-export function buildExam(bank: Question[], tier: JobTier, count: number): Question[] {
+function examPool(bank: Question[], tier: JobTier): Question[] {
   const pool = tier === "All" ? bank : bank.filter((q) => q.tier === tier || q.tier === "All");
-  const source = pool.length > 0 ? pool : bank;
-  const questions: Question[] = [];
-  for (let i = 0; i < count && source.length > 0; i++) {
-    const q = source[i % source.length];
-    if (q) questions.push(q);
-  }
-  return questions;
+  return pool.length > 0 ? pool : bank;
+}
+
+/** How many different questions an exam for this tier can hold. */
+export const availableQuestionCount = (bank: Question[], tier: JobTier) => examPool(bank, tier).length;
+
+/** Questions for the chosen tier (plus those for all tiers), in random order and never repeated. */
+export function buildExam(bank: Question[], tier: JobTier, count: number, random: Random = Math.random): Question[] {
+  return shuffled(examPool(bank, tier), random).slice(0, count);
 }
 
 export function questionsByIds(bank: Question[], ids: string[]): Question[] {

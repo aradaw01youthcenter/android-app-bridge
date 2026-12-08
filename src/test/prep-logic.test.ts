@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { FRAMEWORK_UNITS } from "@/data/framework";
 import { QUESTION_BANK } from "@/data/questions";
 import {
-  buildExam, countCorrect, examDurationSec, isPass, isUnitUnlocked,
-  MINI_QUIZ_SIZE, needsPremium, pickMiniQuiz, PREMIUM_PRICE_ETB, questionsByIds,
-  scorePct, gradeExam,
+  availableQuestionCount, buildExam, countCorrect, examDurationSec, isPass, isUnitUnlocked,
+  MINI_QUIZ_SIZE, needsPremium, PACKAGES, packageFor, pickMiniQuiz, pricePerQuestion,
+  questionsByIds, scorePct, gradeExam,
 } from "@/components/prep/logic";
 
 describe("uploaded competency rules", () => {
@@ -21,27 +21,65 @@ describe("uploaded competency rules", () => {
     expect(isUnitUnlocked(FRAMEWORK_UNITS, [first.id], true, 1)).toBe(true);
     expect(isUnitUnlocked(FRAMEWORK_UNITS, [], false, 1)).toBe(true);
   });
-  it("keeps 10 and 20 question exams free; 50, 100 and 200 require premium", () => {
+  it("keeps 10 and 20 question exams free; larger exams need a pack that is big enough", () => {
     expect(needsPremium(10)).toBe(false);
     expect(needsPremium(20)).toBe(false);
-    for (const count of [50, 100, 200]) expect(needsPremium(count)).toBe(true);
+    for (const count of [50, 100, 150, 200]) expect(needsPremium(count)).toBe(true);
+    expect(needsPremium(50, 100)).toBe(false);
+    expect(needsPremium(100, 100)).toBe(false);
+    expect(needsPremium(150, 100)).toBe(true);
   });
-  it("preserves the uploaded 149 ETB pass price", () => {
-    expect(PREMIUM_PRICE_ETB).toBe(149);
+  it("prices 50/100/150/200 question packs fairly, with 200 questions at 100 ETB", () => {
+    expect(PACKAGES.map((p) => p.count)).toEqual([50, 100, 150, 200]);
+    expect(PACKAGES.at(-1)?.priceEtb).toBe(100);
+    PACKAGES.forEach((p, i) => {
+      const next = PACKAGES[i + 1];
+      if (!next) return;
+      expect(next.priceEtb).toBeGreaterThan(p.priceEtb);
+      expect(pricePerQuestion(next)).toBeLessThan(pricePerQuestion(p));
+    });
+    expect(packageFor(120)?.count).toBe(150);
+    expect(packageFor(10)?.count).toBe(50);
   });
-  it("selects four unique questions starting with the unit itself", () => {
-    expect(MINI_QUIZ_SIZE).toBe(4);
-    const quiz = pickMiniQuiz(QUESTION_BANK, "c1-u1");
-    expect(quiz).toHaveLength(4);
-    expect(new Set(quiz.map(q => q.id)).size).toBe(4);
-    expect(quiz[0]?.unitId).toBe("c1-u1");
-    expect(quiz.every(q => q.cluster === "Work (ሥራ)")).toBe(true);
+  it("gives every unit at least a full quiz of its own questions", () => {
+    for (const unit of FRAMEWORK_UNITS) {
+      const own = QUESTION_BANK.filter((q) => q.unitId === unit.id);
+      expect(own.length, unit.id).toBeGreaterThanOrEqual(MINI_QUIZ_SIZE);
+    }
   });
-  it("uses the selected job tier plus general questions and reaches the requested count", () => {
+  it("builds each unit quiz only from that unit's own questions", () => {
+    for (const unit of FRAMEWORK_UNITS) {
+      const quiz = pickMiniQuiz(QUESTION_BANK, unit.id);
+      expect(quiz).toHaveLength(MINI_QUIZ_SIZE);
+      expect(new Set(quiz.map((q) => q.id)).size).toBe(MINI_QUIZ_SIZE);
+      expect(quiz.every((q) => q.unitId === unit.id), unit.id).toBe(true);
+    }
+    const a = pickMiniQuiz(QUESTION_BANK, "c1-u1").map((q) => q.id).sort();
+    const b = pickMiniQuiz(QUESTION_BANK, "c2-u1").map((q) => q.id).sort();
+    expect(a).not.toEqual(b);
+  });
+  it("uses the selected job tier plus general questions and never repeats a question", () => {
     const exam = buildExam(QUESTION_BANK, "Leadership", 20);
-    expect(exam).toHaveLength(20);
+    expect(exam.length).toBeLessThanOrEqual(20);
+    expect(new Set(exam.map((q) => q.id)).size).toBe(exam.length);
     expect(exam.every(q => q.tier === "Leadership" || q.tier === "All")).toBe(true);
     expect(questionsByIds(QUESTION_BANK, exam.map(q => q.id))).toEqual(exam);
+    expect(buildExam(QUESTION_BANK, "All", 10)).toHaveLength(10);
+    expect(availableQuestionCount(QUESTION_BANK, "All")).toBe(QUESTION_BANK.length);
+  });
+  it("has well-formed bilingual questions", () => {
+    const ids = new Set<string>();
+    for (const q of QUESTION_BANK) {
+      expect(ids.has(q.id), q.id).toBe(false);
+      ids.add(q.id);
+      for (const text of [q.en, q.am]) {
+        expect(text.options).toHaveLength(4);
+        expect(text.answer).toBeGreaterThanOrEqual(0);
+        expect(text.answer).toBeLessThan(4);
+        expect(new Set(text.options).size).toBe(4);
+      }
+      expect(q.en.answer).toBe(q.am.answer);
+    }
   });
   it("gives one minute per question with a five-minute minimum", () => {
     expect(examDurationSec(10)).toBe(600);
